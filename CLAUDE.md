@@ -1,4 +1,4 @@
-# Shadow (package: shadow / com.itsash.shadow)
+# Lookout (package: shadow / com.itsash.shadow)
 
 Anti-stalking helper: warns when an unknown Bluetooth item tracker seems to travel with the user.
 Native Kotlin scans BLE and runs the background service; Flutter is the UI (Home, Scan now, Finder,
@@ -58,9 +58,9 @@ Ignore ids are `k:<payload key>` or `a:<address>`. Keep Kotlin `MainActivity.kt`
 
 ## Release (Ash Store)
 
-- `store.json` (id `shadow`, repo its-ash/shadow), `store.mk`, `index.html` + `CNAME` (`shadow.itsash.in`).
+- `store.json` (id `shadow`, repo its-ash/lookout), `store.mk`, `index.html` + `CNAME` (`lookout.itsash.in`).
   See `../ash-store/store-kit/STORE.md`.
-- `make deploy` = bump version, build, commit, tag `vX.Y.Z`, push, GitHub release with `shadow.apk`, topics,
+- `make deploy` = bump version, build, commit, tag `vX.Y.Z`, push, GitHub release with `lookout.apk`, topics,
   homepage, Pages. Never create releases, tags or asset names by hand.
 - Do not edit `store.mk` here. Edit `../ash-store/store-kit/store.mk`, then run `make store-sync` at the
   workspace root.

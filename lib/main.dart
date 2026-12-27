@@ -17,7 +17,7 @@ class ShadowApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return UiApp(
-      title: 'Shadow',
+      title: 'Lookout',
       home: HomeScreen(platform: platform),
     );
   }

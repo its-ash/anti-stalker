@@ -1,8 +1,8 @@
-# Shadow
+# Lookout
 
 Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you.
 
-**[Website](https://shadow.itsash.in)** · **[Download APK](https://github.com/its-ash/shadow/releases/latest/download/shadow.apk)** · Get it in **[Ash Store](https://store.itsash.in)**
+**[Website](https://lookout.itsash.in)** · **[Download APK](https://github.com/its-ash/lookout/releases/latest/download/lookout.apk)** · Get it in **[Ash Store](https://store.itsash.in)**
 
 ## Features
 
@@ -24,11 +24,11 @@ Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with
 
 ## Install
 
-- **Ash Store**: install [Ash Store](https://store.itsash.in) once, then install and update Shadow from it.
-- **APK**: download the [latest APK](https://github.com/its-ash/shadow/releases/latest/download/shadow.apk) on your phone and open it. Allow your browser to install unknown apps if Android asks.
+- **Ash Store**: install [Ash Store](https://store.itsash.in) once, then install and update Lookout from it.
+- **APK**: download the [latest APK](https://github.com/its-ash/lookout/releases/latest/download/lookout.apk) on your phone and open it. Allow your browser to install unknown apps if Android asks.
 
 Requires Android 8.0 (API 26) or later. Allow Nearby devices (Bluetooth), Location and Notifications. For
-background protection also set Shadow to "Unrestricted" or "Don't optimize" in battery settings.
+background protection also set Lookout to "Unrestricted" or "Don't optimize" in battery settings.
 
 ## Develop
 
@@ -46,7 +46,7 @@ make deploy        # bump version, build, tag, push, GitHub release (see store.m
 
 `make deploy` follows the Ash Store kit (`store.mk`, `store.json`): it bumps the
 version in `pubspec.yaml`, builds, commits, tags `vX.Y.Z`, pushes, and publishes
-a GitHub release with `shadow.apk`. Ash Store and the website pick up the new
+a GitHub release with `lookout.apk`. Ash Store and the website pick up the new
 version from that release.
 
 ## Project layout

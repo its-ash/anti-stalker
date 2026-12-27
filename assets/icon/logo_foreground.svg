@@ -1,6 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.22"/></filter><linearGradient id="fg" x1="256" y1="220" x2="768" y2="800" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#DDD6FE"/></linearGradient>
-  </defs>
-  <g filter="url(#sh)"><path d="M 292.5 358.3 A 268.0 268.0 0 0 1 731.5 358.3" fill="none" stroke="#A78BFA" stroke-width="32" stroke-linecap="round"/><path d="M 731.5 665.7 A 268.0 268.0 0 0 1 292.5 665.7" fill="none" stroke="#A78BFA" stroke-opacity="0.6" stroke-width="32" stroke-linecap="round"/><path d="M 272 512 Q 512 316 752 512 Q 512 708 272 512 Z" fill="url(#fg)"/><circle cx="512" cy="512" r="92" fill="#4C1D95"/><circle cx="512" cy="512" r="42" fill="#C4B5FD"/><circle cx="672" cy="340" r="34" fill="#F472B6"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path d="M256 512 Q512 276 768 512 Q512 748 256 512 Z" fill="#FDA4AF"/>
+  <circle cx="512" cy="512" r="108" fill="#9F1239"/>
+  <circle cx="512" cy="512" r="40" fill="#FFE4E6"/>
 </svg>

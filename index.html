@@ -1,17 +1,17 @@
 <!doctype html>
-<!-- Shadow landing page (custom). Download links point at the latest GitHub release asset shadow.apk. -->
+<!-- Lookout landing page (custom). Download links point at the latest GitHub release asset lookout.apk. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shadow: warns when an unknown Bluetooth tracker travels with you</title>
+<title>Lookout: warns when an unknown Bluetooth tracker travels with you</title>
 <meta name="description" content="Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you.">
 <meta name="theme-color" content="#0F172A">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Shadow: warns when an unknown Bluetooth tracker travels with you">
+<meta property="og:title" content="Lookout: warns when an unknown Bluetooth tracker travels with you">
 <meta property="og:description" content="Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you.">
-<meta property="og:image" content="https://shadow.itsash.in/assets/icon/logo-1024.png">
-<meta property="og:url" content="https://shadow.itsash.in/">
+<meta property="og:image" content="https://lookout.itsash.in/assets/icon/logo-1024.png">
+<meta property="og:url" content="https://lookout.itsash.in/">
 <link rel="icon" href="assets/icon/logo-1024.png">
 <style>
   :root {
@@ -106,12 +106,12 @@
 
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#"><img src="assets/icon/logo-1024.png" alt="" width="30" height="30">Shadow</a>
+    <a class="brand" href="#"><img src="assets/icon/logo-1024.png" alt="" width="30" height="30">Lookout</a>
     <div class="links">
       <a class="hide-sm" href="#features">Features</a>
       <a class="hide-sm" href="#how">How it works</a>
       <a class="hide-sm" href="#privacy">Privacy</a>
-      <a href="https://github.com/its-ash/shadow">GitHub</a>
+      <a href="https://github.com/its-ash/lookout">GitHub</a>
     </div>
   </div>
 </nav>
@@ -122,18 +122,18 @@
     <div>
       <span class="eyebrow">Free · Open source · No account</span>
       <h1>Know if a tracker is <em>following</em> you.</h1>
-      <p class="lead">Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you. Shadow listens for item trackers around you and tells you when the same one keeps showing up across time and places.</p>
+      <p class="lead">Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you. Lookout listens for item trackers around you and tells you when the same one keeps showing up across time and places.</p>
       <div class="ctas">
-        <a class="btn primary" href="https://github.com/its-ash/shadow/releases/latest/download/shadow.apk"><svg aria-hidden="true"><use href="#dl"/></svg>Download APK</a>
+        <a class="btn primary" href="https://github.com/its-ash/lookout/releases/latest/download/lookout.apk"><svg aria-hidden="true"><use href="#dl"/></svg>Download APK</a>
         <a class="btn" href="https://store.itsash.in">Get it in Ash Store</a>
       </div>
       <div class="meta">Android 8.0 or newer · Everything stays on your phone</div>
     </div>
-    <div class="art"><img src="assets/icon/logo-1024.png" alt="Shadow app icon" width="320" height="320"></div>
+    <div class="art"><img src="assets/icon/logo-1024.png" alt="Lookout app icon" width="320" height="320"></div>
   </header>
 
   <section id="features" aria-labelledby="features-h">
-    <h2 id="features-h">What Shadow does</h2>
+    <h2 id="features-h">What Lookout does</h2>
     <p class="sub">It recognises the common item-tracker families and gives you a way to check, to find one, and to be warned in the background.</p>
     <div class="grid">
       <div class="card"><h3>Scan now</h3><p>A 90 second Bluetooth LE scan lists the trackers around you by type, signal strength and how often each was heard. Unknown devices that keep appearing are listed separately as low confidence.</p></div>
@@ -151,7 +151,7 @@
     <ol class="steps">
       <li><b>Install and allow access.</b> Allow Nearby devices (Bluetooth), Location and Notifications when asked.</li>
       <li><b>Tap Scan now</b> to see which trackers are near you right now, and ignore the ones that are yours.</li>
-      <li><b>Turn on background protection.</b> Set Shadow to "Unrestricted" or "Don't optimize" in battery settings so Android does not stop it.</li>
+      <li><b>Turn on background protection.</b> Set Lookout to "Unrestricted" or "Don't optimize" in battery settings so Android does not stop it.</li>
       <li><b>If you get a warning,</b> open it, use the hot/cold finder to locate the tracker, and read the Help screen for what a phone can and cannot detect.</li>
     </ol>
   </section>
@@ -160,9 +160,9 @@
 <div class="band" id="limits">
   <div class="wrap">
     <h2>Honest about the limits</h2>
-    <p class="sub">A phone cannot see everything. Shadow is a helper, not a guarantee that no one is tracking you.</p>
+    <p class="sub">A phone cannot see everything. Lookout is a helper, not a guarantee that no one is tracking you.</p>
     <div class="grid">
-      <div class="card"><h3>Detection depends on formats</h3><p>Shadow only finds trackers whose Bluetooth advertisement formats it knows. Some formats are less certain than others, and new trackers may not be recognised.</p></div>
+      <div class="card"><h3>Detection depends on formats</h3><p>Lookout only finds trackers whose Bluetooth advertisement formats it knows. Some formats are less certain than others, and new trackers may not be recognised.</p></div>
       <div class="card"><h3>Address rotation can delay alerts</h3><p>AirTags and similar trackers change their address and key over time. A double change can split one tracker into two, which can delay a warning.</p></div>
       <div class="card"><h3>Battery savers and bags</h3><p>Android battery limits can delay or stop background scans, and a tracker in a shielded bag may not be heard. The in-app Help screen explains these cases.</p></div>
     </div>
@@ -177,7 +177,7 @@
       <table>
         <tbody>
           <tr><th scope="row">Nearby devices (Bluetooth)</th><td>To scan for tracker advertisements around you.</td></tr>
-          <tr><th scope="row">Location</th><td>To compare the places where a tracker was seen (400 m apart or more). Without it, Shadow waits 2 hours before warning.</td></tr>
+          <tr><th scope="row">Location</th><td>To compare the places where a tracker was seen (400 m apart or more). Without it, Lookout waits 2 hours before warning.</td></tr>
           <tr><th scope="row">Notifications</th><td>To show a warning, and the ongoing notice while background protection runs.</td></tr>
           <tr><th scope="row">Foreground service and start at boot</th><td>To keep scanning with the screen off and to start protection again after a reboot.</td></tr>
           <tr><th scope="row">Battery optimization exemption</th><td>Requested so Android does not stop background scans. You choose whether to allow it.</td></tr>
@@ -210,8 +210,8 @@
       <h2 id="final-h">Check what is near you.</h2>
       <p class="sub" style="margin:0 auto 8px">Free, open source, and private by design.</p>
       <div class="ctas">
-        <a class="btn primary" href="https://github.com/its-ash/shadow/releases/latest/download/shadow.apk"><svg aria-hidden="true"><use href="#dl"/></svg>Download APK</a>
-        <a class="btn" href="https://github.com/its-ash/shadow">View on GitHub</a>
+        <a class="btn primary" href="https://github.com/its-ash/lookout/releases/latest/download/lookout.apk"><svg aria-hidden="true"><use href="#dl"/></svg>Download APK</a>
+        <a class="btn" href="https://github.com/its-ash/lookout">View on GitHub</a>
       </div>
     </div>
   </section>
@@ -220,7 +220,7 @@
 
 <footer>
   <div class="wrap">
-    <span><a href="https://github.com/its-ash/shadow">GitHub</a> · <a href="https://store.itsash.in">Ash Store</a></span>
+    <span><a href="https://github.com/its-ash/lookout">GitHub</a> · <a href="https://store.itsash.in">Ash Store</a></span>
     <span>Developed by <a href="https://itsash.github.io">Ashvini Jangid</a>. Android is a trademark of Google LLC.</span>
   </div>
 </footer>

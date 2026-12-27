@@ -160,8 +160,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
               const UiAppearanceSection(),
-              const UiUpdateSection(storeId: 'shadow'),
-              const UiDeveloperSection(),
+              const UiUpdateSection(storeId: 'lookout'),
             ],
           );
         },

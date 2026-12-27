@@ -54,7 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final recent = _store.alerts.where((a) => !a.ignored).take(3).toList();
         return UiScaffold(
           appBar: UiAppBar(
-            title: 'Shadow',
+            title: 'Lookout',
             actions: [
               UiIconButton(
                 Icons.help_outline_rounded,
