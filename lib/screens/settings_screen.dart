@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:theme/theme.dart';
 
 import '../shadow/protection_store.dart';
-import 'help_screen.dart';
+import '../snoop/screens/help_screen.dart' as snoop_help;
+import '../snoop/settings/settings_store.dart';
+import 'help_screen.dart' as shadow_help;
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.store});
+  const SettingsScreen({
+    super.key,
+    required this.store,
+    required this.snoopSettings,
+  });
 
   final ProtectionStore store;
+  final SettingsStore snoopSettings;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -17,6 +24,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   int _ignored = 0;
 
   ProtectionStore get _store => widget.store;
+  SettingsStore get _snoop => widget.snoopSettings;
 
   @override
   void initState() {
@@ -34,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ok = await UiDialog.confirm(
       context,
       title: 'Warn about ignored trackers again?',
-      message: 'Shadow will stop ignoring the $_ignored identifier${_ignored == 1 ? '' : 's'} on the list.',
+      message: 'Anti Stalker will stop ignoring the $_ignored identifier${_ignored == 1 ? '' : 's'} on the list.',
       confirmLabel: 'Reset',
     );
     if (!ok) return;
@@ -59,10 +67,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return UiScaffold(
-      appBar: const UiAppBar(title: 'Settings'),
+      appBar: const UiAppBar(title: 'Settings', back: true),
       scrollable: true,
       body: ListenableBuilder(
-        listenable: _store,
+        listenable: Listenable.merge([_store, _snoop]),
         builder: (context, _) {
           if (!_store.loaded) return const Center(child: UiSpinner());
           final c = _store.config;
@@ -72,7 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               UiListGroup(
-                header: 'Background protection',
+                header: 'Background tracker protection',
                 footer: 'Runs a notification while it works. Alerts need Bluetooth, and location to see whether a '
                     'tracker moved with you.',
                 children: [
@@ -94,7 +102,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   UiListTile(
                     'Location',
-                    subtitle: s.locationPermission ? 'Allowed while the app or protection runs' : 'Not allowed. Tap to allow.',
+                    subtitle: s.locationPermission
+                        ? 'Allowed while the app or protection runs'
+                        : 'Not allowed. Tap to allow.',
                     icon: Icons.place_rounded,
                     iconStatus: s.locationPermission ? UiStatus.success : UiStatus.warning,
                     chevron: !s.locationPermission,
@@ -110,7 +120,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   UiListTile(
                     'Battery optimization',
-                    subtitle: s.batteryOptimizationsIgnored ? 'Shadow is not restricted' : 'May stop background scans',
+                    subtitle: s.batteryOptimizationsIgnored
+                        ? 'Anti Stalker is not restricted'
+                        : 'May stop background scans',
                     icon: Icons.battery_saver_rounded,
                     iconStatus: s.batteryOptimizationsIgnored ? UiStatus.success : UiStatus.warning,
                     chevron: !s.batteryOptimizationsIgnored,
@@ -125,8 +137,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
               UiListGroup(
+                header: 'Hidden camera magnet sweep',
+                children: [
+                  UiSwitchTile(
+                    'Sound',
+                    icon: Icons.volume_up_rounded,
+                    value: _snoop.sound,
+                    onChanged: _snoop.setSound,
+                  ),
+                  UiSwitchTile(
+                    'Vibration',
+                    icon: Icons.vibration_rounded,
+                    value: _snoop.vibration,
+                    onChanged: _snoop.setVibration,
+                  ),
+                  UiSwitchTile(
+                    'Auto re-zero',
+                    subtitle: 'Slowly follows small changes in the background field',
+                    icon: Icons.autorenew_rounded,
+                    value: _snoop.autoRezero,
+                    onChanged: _snoop.setAutoRezero,
+                  ),
+                ],
+              ),
+              UiListGroup(
                 header: 'Your data',
-                footer: 'Everything stays on this phone. Nothing is uploaded.',
+                footer: 'Everything stays on this phone. Camera frames and location sightings are never uploaded.',
                 children: [
                   UiListTile(
                     'Ignored trackers',
@@ -150,17 +186,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 header: 'Help',
                 children: [
                   UiListTile(
-                    'How Shadow works and its limits',
-                    icon: Icons.help_outline_rounded,
+                    'Tracker protection limits and guide',
+                    icon: Icons.radar_rounded,
                     chevron: true,
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => const HelpScreen()),
+                      MaterialPageRoute<void>(builder: (_) => const shadow_help.HelpScreen()),
+                    ),
+                  ),
+                  UiListTile(
+                    'Hidden camera sweep limits and guide',
+                    icon: Icons.videocam_off_rounded,
+                    chevron: true,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const snoop_help.HelpScreen()),
                     ),
                   ),
                 ],
               ),
               const UiAppearanceSection(),
-              const UiUpdateSection(storeId: 'lookout'),
+              const UiUpdateSection(storeId: 'anti-stalker'),
             ],
           );
         },

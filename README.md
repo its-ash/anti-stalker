@@ -1,75 +1,54 @@
-# Lookout
+# Anti Stalker
 
-Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you.
+Bluetooth tracker stalking alerts and 5-step hidden spy camera room detector.
 
-**[Website](https://lookout.itsash.in)** · **[Download APK](https://github.com/its-ash/lookout/releases/latest/download/lookout.apk)** · Get it in **[Ash Store](https://store.itsash.in)**
+**[Website](https://anti-stalker.itsash.in)** · **[Download APK](https://github.com/its-ash/anti-stalker/releases/latest/download/anti-stalker.apk)** · Get it in **[App Store](https://store.itsash.in)**
 
 ## Features
 
-- **Scan now**: a 90 second Bluetooth LE scan that lists the item trackers around you by type, signal
-  strength and how often each was heard. Recognises Apple Find My (AirTag and accessories), Samsung
-  SmartTag, Tile, Chipolo and Google Find My Device trackers. Unknown devices that keep appearing are
-  listed separately as low confidence.
-- **Hot/cold finder**: tap a tracker and follow a smoothed signal meter (cold, cool, warm, hot, very
-  close) with a trend, to find it physically.
-- **Background protection** (optional): a foreground service scans for 20 seconds every 3 minutes with
-  tracker filters, so it also works with the screen off. It warns you when one tracker has been around
-  for 30 minutes and was seen at two or more places at least 400 m apart. Without location permission it
-  waits 2 hours instead. Starts again after a reboot.
-- **Warnings history** with "Ignore this tracker" for your own trackers, and delete-all.
-- **Honest help screen** about what a phone can and cannot detect (address rotation, battery limits,
-  shielded bags).
-- **Private**: sightings and locations stay on the phone. No account, no analytics. The only network call
-  is the update check in Settings.
+- **Tracker Stalking Protection**: background foreground service scans quietly every 3 minutes for Apple AirTag / Find My, Samsung SmartTag, Tile, Chipolo, and Google Find My Device trackers, alerting you when an unknown tracker travels with you across time and locations.
+- **Scan Now & Hot/Cold Finder**: run a 90-second live Bluetooth LE scan and track down nearby tags with a smoothed hot/cold signal meter.
+- **5-Step Hidden Camera Room Sweep**:
+  1. **Network Scan**: discovers Wi-Fi cameras via mDNS, SSDP, ONVIF, RTSP/HTTP ports, and camera OUI prefixes.
+  2. **IR Night-Vision Finder**: highlights infrared night-vision LEDs in dark rooms.
+  3. **Lens Glint Finder**: uses the torch to highlight optical reflections from pinhole lenses.
+  4. **Magnet Sweep**: uncalibrated 100 Hz magnetometer with pitch-mapped audio/haptic feedback for electronics behind mirrors and fixtures.
+  5. **Bluetooth Camera Check**: flags camera-named and unnamed BLE advertisers nearby.
+- **Where-to-Look Guide**: practical inspection checklist for smoke detectors, chargers, clocks, mirrors, and vents.
+- **100% On-Device Privacy**: camera frames, location sightings, and network scans never leave your phone.
 
 ## Install
 
-- **Ash Store**: install [Ash Store](https://store.itsash.in) once, then install and update Lookout from it.
-- **APK**: download the [latest APK](https://github.com/its-ash/lookout/releases/latest/download/lookout.apk) on your phone and open it. Allow your browser to install unknown apps if Android asks.
-
-Requires Android 8.0 (API 26) or later. Allow Nearby devices (Bluetooth), Location and Notifications. For
-background protection also set Lookout to "Unrestricted" or "Don't optimize" in battery settings.
+- **App Store**: install [App Store](https://store.itsash.in) once, then install and update Anti Stalker from it.
+- **APK**: download the [latest APK](https://github.com/its-ash/anti-stalker/releases/latest/download/anti-stalker.apk) on your Android phone and open it.
 
 ## Develop
-
-Needs Flutter ≥ 3.44 and the shared theme package at `../theme`.
 
 ```bash
 make run           # run on a connected device
 make test          # flutter analyze + flutter test
-make test-native   # JVM tests for the tracker formats, the alert rules and the scan session
+make test-native   # JVM tests for tracker formats, alert rules, and scan session
 make build         # release APK
 make deploy        # bump version, build, tag, push, GitHub release (see store.mk)
 ```
 
 ## Release
 
-`make deploy` follows the Ash Store kit (`store.mk`, `store.json`): it bumps the
-version in `pubspec.yaml`, builds, commits, tags `vX.Y.Z`, pushes, and publishes
-a GitHub release with `lookout.apk`. Ash Store and the website pick up the new
-version from that release.
+`make deploy` follows `store.mk` and `store.json` to publish `anti-stalker.apk` to GitHub Releases.
 
 ## Project layout
 
 ```
 lib/
 ├── main.dart
-├── shadow/
-│   ├── models.dart             # channel models (mirror MainActivity.kt)
-│   ├── shadow_platform.dart    # platform interface + MethodChannel/EventChannel
-│   ├── protection_store.dart   # switch, permissions, alerts
-│   ├── finder_math.dart        # RSSI smoothing, heat levels
-│   └── format.dart
-└── screens/                    # home, scan, finder, history, settings, help
-android/app/src/main/kotlin/com/itsash/shadow/
-├── AdParser.kt, TrackerFormats.kt   # pure: advertisement bytes -> tracker type and key
-├── Ledger.kt, ScanSession.kt        # pure: alert rules, scan aggregation
-├── BleScanner.kt, ProtectionService.kt, ShadowState.kt, Perms.kt, MainActivity.kt
-android/app/src/test/kotlin/...      # JVM tests
+├── shadow/        # Bluetooth tracker detection, hot/cold finder math, protection store
+├── snoop/         # 5-step hidden spy camera detector (network, IR, glint, magnet, BLE)
+└── screens/       # 2-tab UiShell (Trackers, Hidden Cams) + unified Settings
+android/app/src/main/kotlin/com/itsash/
+├── shadow/        # BleScanner, ProtectionService, TrackerFormats, Ledger, MainActivity
+└── snoop/         # MagnetStreamHandler, ToneGenerator, NetInfoReader, NsdBrowser
 ```
 
 ## License
 
-No license file is included yet.
-
-Built by [itsash.in](https://itsash.in).
+MIT

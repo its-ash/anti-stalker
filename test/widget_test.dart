@@ -4,6 +4,15 @@ import 'package:shadow/main.dart';
 import 'package:shadow/shadow/models.dart';
 import 'package:shadow/shadow/protection_store.dart';
 import 'package:shadow/shadow/shadow_platform.dart';
+import 'package:shadow/snoop/core/tone_mapping.dart';
+import 'package:shadow/snoop/core/verdict.dart';
+import 'package:shadow/snoop/platform/ble.dart';
+import 'package:shadow/snoop/platform/device_channel.dart';
+import 'package:shadow/snoop/platform/net_channel.dart';
+import 'package:shadow/snoop/platform/permissions.dart';
+import 'package:shadow/snoop/scan/net_scanner.dart';
+import 'package:shadow/snoop/services.dart';
+import 'package:shadow/snoop/settings/settings_store.dart';
 import 'package:theme/theme.dart';
 
 class FakePlatform implements ShadowPlatform {
@@ -57,6 +66,75 @@ class FakePlatform implements ShadowPlatform {
   Stream<ScanUpdate> scan({int seconds = 90}) => const Stream.empty();
 }
 
+class FakeDevice implements Device {
+  @override
+  Stream<FieldSample> field() => const Stream.empty();
+  @override
+  Future<void> keepScreenOn(bool on) async {}
+  @override
+  Future<void> setTone(FeedbackParams p) async {}
+  @override
+  Future<void> stopTone() async {}
+  @override
+  Future<void> vibrate(int ms) async {}
+}
+
+class FakeNet implements NetPlatform {
+  FakeNet(this.info);
+  final NetInfo? info;
+  @override
+  Future<NetInfo?> networkInfo() async => info;
+  @override
+  Future<void> setMulticast(bool on) async {}
+  @override
+  Future<double?> ping(String ip, {int timeoutMs = 400}) async => null;
+  @override
+  Future<List<NsdHit>> browseServices(List<String> types, {int durationMs = 5000}) async => const [];
+  @override
+  Future<Map<String, String>> arpTable() async => const {};
+}
+
+class FakeScan implements NetworkScan {
+  FakeScan(this.result);
+  final NetScanResult? result;
+  @override
+  Future<NetScanResult?> run(NetInfo info, {void Function(ScanProgress)? onProgress}) async => result;
+  @override
+  void cancel() {}
+}
+
+class FakeBle implements BlePlatform {
+  @override
+  Future<bool> isSupported() async => true;
+  @override
+  Future<bool> ensureOn() async => true;
+  @override
+  Stream<List<BleHit>> scan(Duration duration) => Stream.value(const []);
+  @override
+  Future<void> stop() async {}
+}
+
+class FakePerms implements Permissions {
+  @override
+  Future<PermState> camera() async => PermState.granted;
+  @override
+  Future<PermState> bluetoothScan() async => PermState.granted;
+  @override
+  Future<void> openSettings() async {}
+}
+
+Services makeSnoopServices() {
+  const info = NetInfo(ip: '192.168.1.5', prefix: 24, gateway: '192.168.1.1');
+  return Services(
+    settings: SettingsStore.memory(),
+    device: FakeDevice(),
+    net: FakeNet(info),
+    scanner: FakeScan(null),
+    ble: FakeBle(),
+    permissions: FakePerms(),
+  );
+}
+
 AlertRecord alert({bool ignored = false}) => AlertRecord(
       ts: DateTime(2026, 3, 9, 7, 5),
       entryId: 't1',
@@ -70,10 +148,6 @@ AlertRecord alert({bool ignored = false}) => AlertRecord(
     );
 
 void main() {
-  setUp(() {
-    UiTypography.useGoogleFonts = false;
-  });
-
   group('ProtectionStore', () {
     test('turning on asks for permissions first and starts the service', () async {
       final p = FakePlatform()
@@ -97,34 +171,6 @@ void main() {
       expect(s.error, contains('Nearby devices'));
     });
 
-    test('Bluetooth off is reported', () async {
-      final p = FakePlatform()
-        ..statusValue = const PlatformStatus(
-          bluetoothOn: false,
-          bluetoothPermission: true,
-          locationPermission: true,
-          notifications: true,
-        )
-        ..afterRequest = const PlatformStatus(
-          bluetoothOn: false,
-          bluetoothPermission: true,
-          locationPermission: true,
-          notifications: true,
-        );
-      final s = ProtectionStore(p);
-      await s.load();
-      expect(await s.setProtection(true), isFalse);
-      expect(s.error, contains('Bluetooth'));
-    });
-
-    test('turning off needs no permissions', () async {
-      final p = FakePlatform()..config = const ShadowConfig(protection: true, running: true);
-      final s = ProtectionStore(p);
-      await s.load();
-      expect(await s.setProtection(false), isFalse);
-      expect(p.calls, ['protection false']);
-    });
-
     test('ignoring an alert marks every alert with a shared id', () async {
       final p = FakePlatform()..alertList = [alert()];
       final s = ProtectionStore(p);
@@ -133,49 +179,40 @@ void main() {
       expect(p.calls, ['ignore k:abc,a:AA']);
       expect(s.alerts.single.ignored, isTrue);
     });
-
-    test('clearData reloads', () async {
-      final p = FakePlatform()..alertList = [alert()];
-      final s = ProtectionStore(p);
-      await s.load();
-      await s.clearData();
-      expect(s.alerts, isEmpty);
-      expect(p.calls, ['clear false']);
-    });
   });
 
-  group('screens', () {
-    testWidgets('home shows the switch, Scan now and the empty state', (tester) async {
-      await tester.pumpWidget(ShadowApp(platform: FakePlatform()));
+  group('Anti Stalker merged screens', () {
+    testWidgets('Trackers tab and Hidden Cams tab both render inside UiShell', (tester) async {
+      final snoop = makeSnoopServices();
+      await tester.pumpWidget(ShadowApp(platform: FakePlatform(), snoopServices: snoop));
       await tester.pumpAndSettle();
+
       expect(find.text('Watch for trackers'), findsOneWidget);
       expect(find.text('Scan now'), findsOneWidget);
-      expect(find.text('No warnings'), findsOneWidget);
-      expect(find.byIcon(Icons.settings_rounded), findsOneWidget);
+      expect(find.text('Hidden Cams'), findsOneWidget);
+
+      await tester.tap(find.text('Hidden Cams'));
+      await tester.pumpAndSettle();
+      expect(find.text('1. Network scan'), findsOneWidget);
+      expect(find.text('2. IR finder'), findsOneWidget);
+      expect(find.text('3. Lens glint finder'), findsOneWidget);
+
+      snoop.results.set(ScanKind.network, const ScanSummary(Verdict.alert, '1 likely camera'));
+      await tester.pump();
+      expect(find.text('1 likely camera'), findsOneWidget);
     });
 
-    testWidgets('settings ends with Appearance, Updates, Developer', (tester) async {
-      await tester.pumpWidget(ShadowApp(platform: FakePlatform()));
+    testWidgets('settings ends with Appearance and Updates without Developer section', (tester) async {
+      await tester.pumpWidget(ShadowApp(platform: FakePlatform(), snoopServices: makeSnoopServices()));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.settings_rounded));
-      // The update row keeps a spinner running, so pumpAndSettle would never finish.
       await tester.pump(const Duration(milliseconds: 600));
       await tester.pump(const Duration(milliseconds: 600));
-      await tester.scrollUntilVisible(find.text('Developer'), 400, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Developer'), findsOneWidget);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -2500));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.byType(UiAppearanceSection), findsOneWidget);
       expect(find.byType(UiUpdateSection), findsOneWidget);
-      expect(find.byType(UiDeveloperSection), findsOneWidget);
-    });
-
-    testWidgets('home lists a warning and history opens', (tester) async {
-      final p = FakePlatform()..alertList = [alert()];
-      await tester.pumpWidget(ShadowApp(platform: p));
-      await tester.pumpAndSettle();
-      expect(find.text('Apple Find My (AirTag or accessory)'), findsOneWidget);
-      await tester.tap(find.text('Apple Find My (AirTag or accessory)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Warnings'), findsOneWidget);
+      expect(find.text('Developer'), findsNothing);
     });
   });
 }

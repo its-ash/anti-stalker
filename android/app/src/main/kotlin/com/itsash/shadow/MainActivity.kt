@@ -1,30 +1,35 @@
 package com.itsash.shadow
 
 import android.bluetooth.BluetoothManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
+import android.view.WindowManager
+import com.itsash.snoop.MagnetStreamHandler
+import com.itsash.snoop.NetInfoReader
+import com.itsash.snoop.NsdBrowser
+import com.itsash.snoop.ToneGenerator
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.net.InetAddress
+import java.util.concurrent.Executors
 
 /**
- * MethodChannel "com.itsash.shadow/control" (Dart: lib/shadow/shadow_platform.dart):
- *   - getConfig() -> {protection, running}
- *   - setProtection({value}): saves the switch and starts/stops [ProtectionService]. Needs the Bluetooth permission.
- *   - status() -> {bluetoothSupported, bluetoothOn, bluetoothPermission, locationPermission, notifications,
- *                  batteryOptimizationsIgnored}
- *   - requestPermissions() -> status, after the system dialog closes.
- *   - openPermission({name}): "app" | "bluetooth" | "battery".
- *   - alerts() -> [{ts, entryId, type, label, durationMs, places, rssi, ignored, ids}], newest first.
- *   - ignore({ids}), ignoredCount(), clearIgnored(), clearData({includeIgnored}).
- * EventChannel "com.itsash.shadow/scan": args {seconds}. One map per second:
- *   {elapsedMs, totalMs, done, devices: [{id, address, type, label, certain, rssi, avgRssi, count, ageMs}]}.
- *   Cancelling the stream stops the scan. A failed start is an error event "scan_failed".
+ * Unified native host for Anti Stalker:
+ * - Tracker anti-stalking channels (`com.itsash.shadow/control`, `com.itsash.shadow/scan`)
+ * - Hidden spy camera sweep channels (`com.itsash.snoop/device`, `com.itsash.snoop/field`, `com.itsash.snoop/net`)
  */
 class MainActivity : FlutterActivity() {
 
@@ -33,6 +38,10 @@ class MainActivity : FlutterActivity() {
     private var scanTick: Runnable? = null
     private var scanner: BleScanner? = null
     private var scanSession: ScanSession? = null
+
+    private val tone = ToneGenerator()
+    private val io = Executors.newFixedThreadPool(32)
+    private var multicastLock: WifiManager.MulticastLock? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -99,6 +108,78 @@ class MainActivity : FlutterActivity() {
 
             override fun onCancel(arguments: Any?) = stopScan()
         })
+
+        MethodChannel(messenger, "$SNOOP_CHANNEL/device").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "keepScreenOn" -> {
+                    val on = call.arguments as? Boolean ?: false
+                    if (on) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                    }
+                    result.success(null)
+                }
+                "vibrate" -> {
+                    vibrate((call.arguments as? Number)?.toLong() ?: 30L)
+                    result.success(null)
+                }
+                "setTone" -> {
+                    val args = call.arguments as? List<*>
+                    val freq = (args?.getOrNull(0) as? Number)?.toDouble() ?: 0.0
+                    val period = (args?.getOrNull(1) as? Number)?.toInt() ?: 0
+                    tone.set(freq, period)
+                    result.success(null)
+                }
+                "stopTone" -> {
+                    tone.stop()
+                    result.success(null)
+                }
+                "sdkInt" -> result.success(Build.VERSION.SDK_INT)
+                else -> result.notImplemented()
+            }
+        }
+
+        EventChannel(messenger, "$SNOOP_CHANNEL/field")
+            .setStreamHandler(MagnetStreamHandler(applicationContext))
+
+        MethodChannel(messenger, "$SNOOP_CHANNEL/net").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "networkInfo" -> io.execute {
+                    val m = try { NetInfoReader.read(this)?.toMap() } catch (_: Exception) { null }
+                    runOnUiThread { result.success(m) }
+                }
+                "multicast" -> {
+                    setMulticast(call.arguments as? Boolean ?: false)
+                    result.success(null)
+                }
+                "ping" -> {
+                    val ip = call.argument<String>("ip")
+                    val timeout = call.argument<Int>("timeout") ?: 400
+                    io.execute {
+                        var ms = -1.0
+                        try {
+                            val t0 = System.nanoTime()
+                            if (InetAddress.getByName(ip).isReachable(timeout)) {
+                                ms = (System.nanoTime() - t0) / 1_000_000.0
+                            }
+                        } catch (_: Exception) {
+                        }
+                        runOnUiThread { result.success(ms) }
+                    }
+                }
+                "nsd" -> {
+                    val types = call.argument<List<String>>("types") ?: emptyList()
+                    val duration = (call.argument<Int>("duration") ?: 5000).toLong()
+                    NsdBrowser(this).browse(types, duration) { hits -> result.success(hits) }
+                }
+                "arp" -> io.execute {
+                    val m = readArpTable()
+                    runOnUiThread { result.success(m) }
+                }
+                else -> result.notImplemented()
+            }
+        }
     }
 
     private fun startScan(seconds: Int, events: EventChannel.EventSink) {
@@ -165,8 +246,58 @@ class MainActivity : FlutterActivity() {
         scanSession = null
     }
 
+    private fun readArpTable(): Map<String, String> {
+        val out = HashMap<String, String>()
+        try {
+            File("/proc/net/arp").readLines().drop(1).forEach { line ->
+                val p = line.trim().split(Regex("\\s+"))
+                if (p.size >= 4) {
+                    val mac = p[3].uppercase()
+                    if (mac != "00:00:00:00:00:00" && mac.length == 17) out[p[0]] = mac
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return out
+    }
+
+    @Suppress("DEPRECATION")
+    private fun setMulticast(on: Boolean) {
+        try {
+            if (on) {
+                if (multicastLock == null) {
+                    val wm = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
+                    multicastLock = wm.createMulticastLock("snoop").apply { setReferenceCounted(false) }
+                }
+                multicastLock?.acquire()
+            } else {
+                multicastLock?.release()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun vibrate(ms: Long) {
+        val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        } else {
+            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        if (vibrator == null || !vibrator.hasVibrator()) return
+        vibrator.vibrate(VibrationEffect.createOneShot(ms.coerceIn(5, 500), VibrationEffect.DEFAULT_AMPLITUDE))
+    }
+
+    override fun onPause() {
+        tone.stop()
+        super.onPause()
+    }
+
     override fun onDestroy() {
         stopScan()
+        tone.stop()
+        io.shutdownNow()
+        setMulticast(false)
         super.onDestroy()
     }
 
@@ -206,5 +337,6 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val REQUEST_PERMISSIONS = 42
+        private const val SNOOP_CHANNEL = "com.itsash.snoop"
     }
 }

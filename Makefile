@@ -1,4 +1,4 @@
-STORE_ID := lookout
+STORE_ID := anti-stalker
 
 .PHONY: run build clean test test-native
 
@@ -22,10 +22,10 @@ clean:
 	rm -rf dist
 
 # deploy, release, bump, store-check, store-meta, version
-EXTRA_ASSETS := dist/shadow.apk
+EXTRA_ASSETS := dist/shadow.apk dist/snoop.apk dist/glint.apk dist/lookout.apk
 RELEASE_DEPS := legacy-asset
 
 legacy-asset:
-	@mkdir -p dist && cp "$(APK)" dist/shadow.apk
+	@mkdir -p dist && cp "$(APK)" dist/shadow.apk && cp "$(APK)" dist/snoop.apk && cp "$(APK)" dist/glint.apk && cp "$(APK)" dist/lookout.apk
 
 include store.mk

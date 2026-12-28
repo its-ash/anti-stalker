@@ -1,11 +1,11 @@
 {
-  "id": "lookout",
-  "name": "Lookout",
-  "repo": "its-ash/lookout",
+  "id": "anti-stalker",
+  "name": "Anti Stalker",
+  "repo": "its-ash/anti-stalker",
   "package": "com.itsash.shadow",
-  "tagline": "Warns when an unknown Bluetooth tracker, such as an AirTag, seems to travel with you.",
-  "description": "Lookout is an anti-stalking helper. It listens for Bluetooth item trackers (Apple AirTag and Find My accessories, Samsung SmartTag, Tile, Chipolo and Google Find My Device trackers) and warns you when the same one keeps showing up near you across time and places. Scan now lists the trackers around you and a hot/cold finder helps you locate one. Optional background protection scans quietly every few minutes and sends an alert when a tracker has been with you for about half an hour and at least two places. You can ignore your own trackers. Everything stays on your phone; no account, no analytics.",
+  "tagline": "Bluetooth tracker stalking alerts and 5-step hidden spy camera room detector.",
+  "description": "Anti Stalker combines Bluetooth tracker stalking protection with a guided 5-step hidden camera room sweep. Watch for unknown Apple AirTag, Find My, SmartTag, Tile, Chipolo, and Google Find My Device trackers moving with you in the background, locate nearby trackers with a hot/cold signal meter, and sweep hotel rooms or rentals for hidden spy cameras via Wi-Fi ONVIF/RTSP scanning, IR night-vision detection, lens glint reflection, magnetic field sweep, and Bluetooth inspection. Everything runs locally on your phone with no account or analytics.",
   "category": "Safety",
   "icon": "assets/icon/logo-1024.png",
-  "homepage": "https://lookout.itsash.in/"
+  "homepage": "https://anti-stalker.itsash.in/"
 }
